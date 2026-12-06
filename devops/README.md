@@ -88,6 +88,13 @@ extra "on fail" wiring inside the pipeline.
 **Production**
 5. A first manual run loaded the Production lakehouses before the first scheduled run, and it succeeded:
    Bronze 2m19s, Silver 3m22s, Gold 2m6s, Semantic model 1m35s.
+6. Failure test: `max_orphan_pct` was set to 0 in Prod's `vl_meridian`. Silver failed twice (first try and retry,
+   2m5s and 2m24s), so the pipeline failed. The ItemJobFailed event reached `act_meridian_alerts_prod`, and the
+   rule "Meridian PROD pipeline failed" fired once (activation 09:51:00 UTC) and sent the alert email.
+   `max_orphan_pct` was then set back to 2.
+7. Re-run after the value was restored: succeeded. Bronze 2m9s, Silver 2m5s (gate passed), Gold 1m52s, Semantic model 1m35s.
+
+![Prod alert fired](../images/14_prod_alert_fired.jpg)
 
 ## Version control by export
 The tenant blocks Fabric's built-in Git integration: GitHub is turned off by the admin, and new Azure DevOps
