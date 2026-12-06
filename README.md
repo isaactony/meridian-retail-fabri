@@ -1,0 +1,54 @@
+# Meridian Retail Co. — Microsoft Fabric medallion project
+
+An end-to-end retail analytics project on Microsoft Fabric for **Meridian Retail Co.**, a fictional
+multi-channel retailer (stores and online) with sales from 2023 to 2025.
+
+Raw CSVs → **bronze** → **silver** (cleaned, with a data-quality check) → **gold** (star schema)
+→ **Direct Lake semantic model** → **Power BI report**. A daily pipeline runs the four steps, and
+an Activator rule emails when a run fails.
+
+![Executive overview](images/02_executive_overview.jpg)
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `generate_data.py` | Builds the fictional raw dataset (`data/raw/*.csv`), deliberately messy: duplicates, mixed date formats, orphan orders, prices stored as text |
+| `data/raw/` | The generated source files |
+| `build_notebooks.py`, `build_model_notebook.py` | Generate the Fabric notebooks in `notebooks/` from code |
+| `notebooks/` | `01_bronze_ingest`, `02_silver_clean`, `03_gold_star_schema`, `04_semantic_model` (Jupyter format) |
+| `fabric/` | Fabric item definitions exported from the workspace (notebooks, pipeline, variable library, semantic model, report, Activator) in the same layout as Fabric Git integration |
+| `devops/` | Pipeline creation script, pipeline JSON, export script and DevOps notes |
+| `images/` | Report and DevOps screenshots |
+
+## Fabric items
+
+- **Lakehouses:** `lh_bronze`, `lh_silver`, `lh_gold`
+- **Notebooks:** bronze ingest → silver clean → gold star schema → semantic model (built with semantic-link-labs)
+- **Semantic model:** *Meridian Retail Model*, Direct Lake over `lh_gold`, with measures for sales, margin, YoY growth, target attainment and return rate
+- **Report:** *Meridian Retail Report*, three pages (executive overview, products and stores, customers and returns)
+- **Pipeline:** `pl_meridian_daily`, with one retry per step
+- **Variable library:** `vl_meridian`, with Dev / Test / Prod values for `environment`, `raw_path` and `max_orphan_pct`
+- **Activator:** `act_meridian_alerts`, which emails on every failed run of `pl_meridian_daily`
+
+## DevOps setup
+
+- **Configuration per environment:** notebooks read `vl_meridian` instead of hard-coded paths and thresholds.
+- **Data-quality check:** silver stops the run when the share of orphan orders goes above `max_orphan_pct`
+  (currently 0.44% against a limit of 2%).
+- **Alerting:** Fabric job events go to an Activator rule, which sends an email. This needs no mailbox
+  and no extra wiring inside the pipeline. It was tested with a forced failure.
+- **Version control:** the tenant this runs in blocks Fabric's built-in Git integration (GitHub is
+  disabled by the admin; Azure DevOps needs an Azure subscription). `devops/export_fabric_items.py` exports
+  every item definition through the Fabric REST API into `fabric/`, and the result is committed here.
+
+See [devops/README.md](devops/README.md) for details and test results.
+
+## Rebuild it
+
+1. `python3 generate_data.py`, then upload `data/raw/` to `lh_bronze` under `Files/raw`.
+2. Import the notebooks from `notebooks/`, attach the lakehouses, and create `vl_meridian`.
+3. Run `devops/create_pipeline.py` from a Fabric notebook to create `pl_meridian_daily`.
+4. Run the pipeline. Notebook 04 builds the semantic model.
+
+All company, customer and product data is fictional.

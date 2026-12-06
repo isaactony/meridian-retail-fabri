@@ -1,0 +1,91 @@
+table fact_returns
+	lineageTag: dd24ce65-61a4-45e7-a4b9-de89149dead2
+	sourceLineageTag: [dbo].[fact_returns]
+
+	measure 'Refund Amount' = SUM ( fact_returns[refund_amount] )
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: fd8bd385-5187-427c-ba1c-4ebef88c267e
+
+	measure 'Units Returned' = SUM ( fact_returns[quantity_returned] )
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: 7106ea75-6373-484c-8aa5-3949364ed3ee
+
+	measure 'Return Rate %' = DIVIDE ( [Refund Amount], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Returns
+		lineageTag: 8991a8f1-1fd5-4b35-b606-6a075f45e699
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: c27f4353-013f-48ce-a4ea-a4e1a60a70b6
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column return_id
+		dataType: string
+		isHidden
+		lineageTag: b21ec70d-10cb-460f-9f0c-88920407a423
+		summarizeBy: none
+		sourceColumn: return_id
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 47ffe6cf-84c7-4c67-9a34-7289945361ea
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column return_date
+		dataType: dateTime
+		lineageTag: 698c92ac-08db-4def-819b-9e42e25c766d
+		summarizeBy: none
+		sourceColumn: return_date
+
+	column return_reason
+		dataType: string
+		lineageTag: b7954f5d-0cf4-4d55-9548-7a296c921845
+		summarizeBy: none
+		sourceColumn: return_reason
+
+	column quantity_returned
+		dataType: int64
+		lineageTag: e6e01994-db58-4d90-b708-dd1f7eae1132
+		summarizeBy: sum
+		sourceColumn: quantity_returned
+
+	column refund_amount
+		dataType: decimal
+		lineageTag: 61b206a6-a910-4464-b1a8-cf7e723a2b5f
+		summarizeBy: sum
+		sourceColumn: refund_amount
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: 81ba17d5-905b-48e8-86c0-e3fa93e1dd07
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: dfd5081d-e035-4c3c-843a-1d2fd6406c22
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 716bdd84-710d-4a93-a496-574fc5103349
+		summarizeBy: count
+		sourceColumn: date_key
+
+	partition fact_returns = entity
+		mode: directLake
+		source
+			entityName: fact_returns
+			expressionSource: DL_Lakehouse
+

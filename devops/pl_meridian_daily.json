@@ -1,0 +1,94 @@
+{
+    "name": "pl_meridian_daily",
+    "objectId": "d1d5e25b-f87e-4953-8486-f280b65d895c",
+    "properties": {
+        "description": "Orchestrates the Meridian medallion notebooks",
+        "activities": [
+            {
+                "name": "Bronze ingest",
+                "type": "TridentNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 120
+                },
+                "typeProperties": {
+                    "notebookId": "a3ae94d9-936c-4765-88fb-ebf2d689fb68",
+                    "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+                }
+            },
+            {
+                "name": "Silver clean",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Bronze ingest",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 120
+                },
+                "typeProperties": {
+                    "notebookId": "00413cc3-13be-449b-b31a-a97a95cbb207",
+                    "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+                }
+            },
+            {
+                "name": "Gold star schema",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Silver clean",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 120
+                },
+                "typeProperties": {
+                    "notebookId": "d2c0d419-446a-4932-862f-25e61f2f20b3",
+                    "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+                }
+            },
+            {
+                "name": "Semantic model",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Gold star schema",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 120
+                },
+                "typeProperties": {
+                    "notebookId": "d20161dc-4f7b-4b51-b725-b0afa2970375",
+                    "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df",
+                    "parameters": {
+                        "_inlineInstallationEnabled": {
+                            "value": true,
+                            "type": "bool"
+                        }
+                    }
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "af2eeaca-fcda-470a-b7d3-afe0a5fa439a",
+        "lastPublishTime": "2026-12-06T07:09:41Z"
+    }
+}

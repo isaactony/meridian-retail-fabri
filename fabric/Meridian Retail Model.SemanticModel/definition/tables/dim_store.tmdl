@@ -1,0 +1,52 @@
+table dim_store
+	lineageTag: 8fb655d9-4c52-45a9-bf29-92bdbb9b6cec
+	sourceLineageTag: [dbo].[dim_store]
+
+	column store_id
+		dataType: string
+		lineageTag: 771132fc-8115-44ce-a383-d090d1f6e019
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: ad479b9b-7494-4ea7-8a38-6e4e0d5844e6
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column channel
+		dataType: string
+		lineageTag: 700d1803-a62f-4842-b27d-9a121a5227c2
+		summarizeBy: none
+		sourceColumn: channel
+
+	column city
+		dataType: string
+		lineageTag: 4ee5548e-8934-4971-bcb0-7ec433353e6e
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: e88625ea-f2a9-4464-ab7c-ebae92284361
+		summarizeBy: none
+		sourceColumn: region
+
+	column open_date
+		dataType: dateTime
+		lineageTag: 42f7a185-c82b-47c1-9ab8-bbbadeccb0e0
+		summarizeBy: none
+		sourceColumn: open_date
+
+	column floor_area_sqm
+		dataType: int64
+		lineageTag: 71fffd26-6622-4a6a-9375-d07cadb28e16
+		summarizeBy: sum
+		sourceColumn: floor_area_sqm
+
+	partition dim_store = entity
+		mode: directLake
+		source
+			entityName: dim_store
+			expressionSource: DL_Lakehouse
+
