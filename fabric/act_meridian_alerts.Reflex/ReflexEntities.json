@@ -1,0 +1,68 @@
+[
+  {
+    "uniqueIdentifier": "2e1439fb-0748-413e-921f-950cb819da5e",
+    "payload": {
+      "name": "pl_meridian_daily",
+      "description": "Container Description",
+      "type": "rthSubscriptions"
+    },
+    "type": "container-v1"
+  },
+  {
+    "uniqueIdentifier": "11b2dbce-d188-4805-af02-a58933371aae",
+    "payload": {
+      "name": "Meridian Retail Medallion event",
+      "connection": {
+        "scope": "Artifact",
+        "tenantId": "0765532a-06c1-4f0f-9f39-394689f5f8fe",
+        "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df",
+        "artifactId": "d1d5e25b-f87e-4953-8486-f280b65d895c",
+        "eventGroupType": "Microsoft.Fabric.JobEvents"
+      },
+      "filterSettings": {
+        "eventTypes": [
+          {
+            "name": "Microsoft.Fabric.JobEvents.ItemJobFailed"
+          }
+        ],
+        "filters": []
+      },
+      "parentContainer": {
+        "targetUniqueIdentifier": "2e1439fb-0748-413e-921f-950cb819da5e"
+      }
+    },
+    "type": "realTimeHubSource-v1"
+  },
+  {
+    "uniqueIdentifier": "7d14d869-d806-4e58-8c20-73c23e0d3f9d",
+    "payload": {
+      "name": "Meridian Retail Medallion event",
+      "parentContainer": {
+        "targetUniqueIdentifier": "2e1439fb-0748-413e-921f-950cb819da5e"
+      },
+      "definition": {
+        "type": "Event",
+        "instance": "{\"steps\":[{\"id\":\"cd2a17aa-c879-4317-a628-4a5e7a930770\",\"name\":\"SourceEventStep\",\"rows\":[{\"arguments\":[{\"name\":\"entityId\",\"type\":\"string\",\"value\":\"11b2dbce-d188-4805-af02-a58933371aae\"}],\"kind\":\"SourceReference\",\"name\":\"SourceSelector\"}]}],\"templateId\":\"SourceEvent\",\"templateVersion\":\"1.3.1\"}"
+      }
+    },
+    "type": "timeSeriesView-v1"
+  },
+  {
+    "uniqueIdentifier": "6309ef22-b383-4abb-8490-3392e7b53fd7",
+    "payload": {
+      "name": "Meridian pipeline failed",
+      "parentContainer": {
+        "targetUniqueIdentifier": "2e1439fb-0748-413e-921f-950cb819da5e"
+      },
+      "definition": {
+        "type": "Rule",
+        "instance": "{\"templateId\":\"EventTrigger\",\"templateVersion\":\"1.3.1\",\"steps\":[{\"name\":\"FieldsDefaultsStep\",\"id\":\"cd46d4ad-a4d9-444f-9f7e-a75b214bd141\",\"rows\":[{\"name\":\"EventSelector\",\"kind\":\"Event\",\"arguments\":[{\"kind\":\"EventReference\",\"type\":\"complex\",\"arguments\":[{\"name\":\"entityId\",\"type\":\"string\",\"value\":\"7d14d869-d806-4e58-8c20-73c23e0d3f9d\"}],\"name\":\"event\"}]}]},{\"name\":\"EventDetectStep\",\"id\":\"5a7c27f6-275c-4c46-9ae5-7a7885b5b6e5\",\"rows\":[{\"name\":\"OnEveryValue\",\"kind\":\"OnEveryValue\",\"arguments\":[]}]},{\"name\":\"ActStep\",\"id\":\"5e714c94-0c6e-471a-8208-103f38f015d4\",\"rows\":[{\"name\":\"EmailBinding\",\"kind\":\"EmailMessage\",\"arguments\":[{\"name\":\"messageLocale\",\"type\":\"string\",\"value\":\"en-us\"},{\"name\":\"sentTo\",\"type\":\"array\",\"values\":[{\"type\":\"string\",\"value\":\"redacted@example.com\"}]},{\"name\":\"copyTo\",\"type\":\"array\",\"values\":[]},{\"name\":\"bCCTo\",\"type\":\"array\",\"values\":[]},{\"name\":\"subject\",\"type\":\"array\",\"values\":[{\"type\":\"string\",\"value\":\"Activator alert Meridian pipeline failed\"}]},{\"name\":\"headline\",\"type\":\"array\",\"values\":[{\"type\":\"string\",\"value\":\"The condition for 'Meridian pipeline failed' has been met\"}]},{\"name\":\"optionalMessage\",\"type\":\"array\",\"values\":[{\"type\":\"string\",\"value\":\"pl_meridian_daily failed in Meridian Retail Medallion. Open Monitor in Fabric to see which notebook failed (the silver data-quality gate fails the run when orphan orders exceed max_orphan_pct).\"}]},{\"name\":\"additionalInformation\",\"type\":\"array\",\"values\":[]}]}]}]}",
+        "settings": {
+          "shouldRun": true,
+          "shouldApplyRuleOnUpdate": false
+        }
+      }
+    },
+    "type": "timeSeriesView-v1"
+  }
+]

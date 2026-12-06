@@ -1,0 +1,64 @@
+table dim_product
+	lineageTag: 8460c365-01e8-40a6-93b6-54f624cd17b8
+	sourceLineageTag: [dbo].[dim_product]
+
+	column product_id
+		dataType: string
+		lineageTag: e8d8200d-b6a9-407a-b402-14662c5ffb22
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: 9ab0648a-9563-48da-9bb1-b4827987732f
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		lineageTag: 7c971ef7-2686-4630-b7c1-de802368b807
+		summarizeBy: none
+		sourceColumn: category
+
+	column subcategory
+		dataType: string
+		lineageTag: da92d7fb-a5b7-4d1d-9e28-c8a80308c184
+		summarizeBy: none
+		sourceColumn: subcategory
+
+	column brand
+		dataType: string
+		lineageTag: afab13cf-8836-4899-9e00-97cf835a8a42
+		summarizeBy: none
+		sourceColumn: brand
+
+	column unit_cost
+		dataType: decimal
+		lineageTag: 2a003f45-33f9-4ae9-99c3-de0583da959f
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+	column list_price
+		dataType: decimal
+		lineageTag: d794907f-333e-4958-8611-84c142c2d7ae
+		summarizeBy: sum
+		sourceColumn: list_price
+
+	column launch_date
+		dataType: dateTime
+		lineageTag: 0379fd0f-f71c-4076-9857-e4219717e99c
+		summarizeBy: none
+		sourceColumn: launch_date
+
+	column price_band
+		dataType: string
+		lineageTag: 9caa50cd-4b7b-4de4-8ee4-1f838669e3b6
+		summarizeBy: none
+		sourceColumn: price_band
+
+	partition dim_product = entity
+		mode: directLake
+		source
+			entityName: dim_product
+			expressionSource: DL_Lakehouse
+

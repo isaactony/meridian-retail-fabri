@@ -1,0 +1,52 @@
+table fact_sales_target
+	lineageTag: e2b5df00-0720-4bac-b1bf-d9037058d484
+	sourceLineageTag: [dbo].[fact_sales_target]
+
+	measure 'Sales Target' = SUM ( fact_sales_target[target_amount] )
+		formatString: #,0
+		displayFolder: Targets
+		lineageTag: 1c9bfeb1-ec16-48af-9773-7c3b08f6221f
+
+	measure 'Target Variance' = [Net Sales] - [Sales Target]
+		formatString: #,0
+		displayFolder: Targets
+		lineageTag: 5a925143-696e-4ad4-bbf4-f1e56dcba4ee
+
+	measure 'Target Attainment %' = DIVIDE ( [Net Sales], [Sales Target] )
+		formatString: 0.0%
+		displayFolder: Targets
+		lineageTag: 78cc09d4-96b2-4a19-9d54-d25fa2b9c45e
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: 8360140d-1472-48d4-a999-98031e9d95a7
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 519ffb89-b211-4bb1-9af1-56bb60e9084b
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column target_amount
+		dataType: decimal
+		lineageTag: d8df3afc-984f-4b2f-bcad-37fb46968240
+		summarizeBy: sum
+		sourceColumn: target_amount
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 76274538-4163-4567-822f-d737b7d10bc6
+		summarizeBy: count
+		sourceColumn: date_key
+
+	partition fact_sales_target = entity
+		mode: directLake
+		source
+			entityName: fact_sales_target
+			expressionSource: DL_Lakehouse
+

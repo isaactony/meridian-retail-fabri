@@ -1,0 +1,74 @@
+table dim_date
+	lineageTag: f7b06b77-8e9d-47d9-aab8-878e68addbb4
+	sourceLineageTag: [dbo].[dim_date]
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		lineageTag: cb9c2c9f-2d76-4e21-9cc6-39c6f5321e17
+		summarizeBy: none
+		sourceColumn: date
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 4e491f1a-a0e6-47a6-909b-c7791563c342
+		summarizeBy: count
+		sourceColumn: date_key
+
+	column year
+		dataType: int64
+		lineageTag: 817a638e-a96f-4eeb-ba46-df7e0c6dd0e2
+		summarizeBy: sum
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 0738d34f-45b8-4b4c-9431-f0f50bb49dcf
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_num
+		dataType: int64
+		lineageTag: 5fd07b7d-e70c-4cbd-aa54-c11bee687769
+		summarizeBy: sum
+		sourceColumn: month_num
+
+	column month_name
+		dataType: string
+		lineageTag: 92da9d8c-fb97-44eb-8253-02fbca7ce015
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: aa7f0f77-95c2-45b7-be50-6dac68b9d1a3
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column week_of_year
+		dataType: int64
+		lineageTag: daefeff5-0f25-484e-93e9-2b7f480432b1
+		summarizeBy: sum
+		sourceColumn: week_of_year
+
+	column day_name
+		dataType: string
+		lineageTag: bababb93-f4e4-492b-9ae9-f470cc543cf7
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: bcf18e3d-4d24-4600-b2dd-3b8bd547646f
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition dim_date = entity
+		mode: directLake
+		source
+			entityName: dim_date
+			expressionSource: DL_Lakehouse
+

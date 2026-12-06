@@ -1,0 +1,52 @@
+table dim_customer
+	lineageTag: 02772489-5cf8-4dac-bd60-d8a0b3502de4
+	sourceLineageTag: [dbo].[dim_customer]
+
+	column customer_id
+		dataType: string
+		lineageTag: d458ed1b-6699-4f99-b9ed-478aa12d20e0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column full_name
+		dataType: string
+		lineageTag: f1a78e98-b267-4cd9-a2f8-fb7e826e9ff8
+		summarizeBy: none
+		sourceColumn: full_name
+
+	column city
+		dataType: string
+		lineageTag: 0563bda2-d73a-45c9-a3b0-8c99c797ef74
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 95180d25-d5ca-4811-b61e-5c0497724863
+		summarizeBy: none
+		sourceColumn: region
+
+	column segment
+		dataType: string
+		lineageTag: d01d234d-e69c-49fb-88d8-6ebaac116bc6
+		summarizeBy: none
+		sourceColumn: segment
+
+	column signup_date
+		dataType: dateTime
+		lineageTag: fcbae058-4720-47e8-93f6-cdc34732f43a
+		summarizeBy: none
+		sourceColumn: signup_date
+
+	column marketing_opt_in
+		dataType: boolean
+		lineageTag: bece825c-903a-49c0-8ae2-69ccc72442de
+		summarizeBy: none
+		sourceColumn: marketing_opt_in
+
+	partition dim_customer = entity
+		mode: directLake
+		source
+			entityName: dim_customer
+			expressionSource: DL_Lakehouse
+

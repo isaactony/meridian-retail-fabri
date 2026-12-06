@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "Test",
+  "variableOverrides": [
+    {
+      "name": "environment",
+      "value": "Test"
+    },
+    {
+      "name": "raw_path",
+      "value": "abfss://770fb0e0-c8b3-485a-b29a-0811485772df@onelake.dfs.fabric.microsoft.com/lh_bronze.Lakehouse/Files/raw"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "environment",
+      "note": "",
+      "type": "String",
+      "value": "Dev"
+    },
+    {
+      "name": "raw_path",
+      "note": "",
+      "type": "String",
+      "value": "Files/raw"
+    },
+    {
+      "name": "max_orphan_pct",
+      "note": "",
+      "type": "Number",
+      "value": 2
+    }
+  ]
+}
