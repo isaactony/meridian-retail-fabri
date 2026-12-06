@@ -8,7 +8,7 @@
     },
     {
       "name": "raw_path",
-      "value": "abfss://770fb0e0-c8b3-485a-b29a-0811485772df@onelake.dfs.fabric.microsoft.com/lh_bronze.Lakehouse/Files/raw"
+      "value": "abfss://770fb0e0-c8b3-485a-b29a-0811485772df@onelake.dfs.fabric.microsoft.com/d704fc3c-a13e-474a-af6d-5f755bb10ff3/Files/raw"
     }
   ]
 }

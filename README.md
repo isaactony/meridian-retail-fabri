@@ -4,8 +4,8 @@ An end-to-end retail analytics project on Microsoft Fabric for **Meridian Retail
 multi-channel retailer (stores and online) with sales from 2023 to 2025.
 
 Raw CSVs → **bronze** → **silver** (cleaned, with a data-quality check) → **gold** (star schema)
-→ **Direct Lake semantic model** → **Power BI report**. A daily pipeline runs the four steps, and
-an Activator rule emails when a run fails.
+→ **Direct Lake semantic model** → **Power BI report**. A deployment pipeline promotes the work through
+Dev → Test → Prod workspaces. The Prod pipeline runs every morning, and an Activator rule emails when a run fails.
 
 ![Executive overview](images/02_executive_overview.jpg)
 
@@ -27,12 +27,16 @@ an Activator rule emails when a run fails.
 - **Notebooks:** bronze ingest → silver clean → gold star schema → semantic model (built with semantic-link-labs)
 - **Semantic model:** *Meridian Retail Model*, Direct Lake over `lh_gold`, with measures for sales, margin, YoY growth, target attainment and return rate
 - **Report:** *Meridian Retail Report*, three pages (executive overview, products and stores, customers and returns)
-- **Pipeline:** `pl_meridian_daily`, with one retry per step
+- **Pipeline:** `pl_meridian_daily`, with one retry per step, scheduled daily at 06:00 in Prod
+- **Deployment pipeline:** `dp_meridian`, Development → Test → Production
 - **Variable library:** `vl_meridian`, with Dev / Test / Prod values for `environment`, `raw_path` and `max_orphan_pct`
-- **Activator:** `act_meridian_alerts`, which emails on every failed run of `pl_meridian_daily`
+- **Activator:** `act_meridian_alerts` (Dev) and `act_meridian_alerts_prod` (Prod), which email on every failed run of `pl_meridian_daily`
 
 ## DevOps setup
 
+- **Environments:** Dev, Test and Prod workspaces linked by the `dp_meridian` deployment pipeline. Items auto-bind to
+  each stage's own lakehouses and notebooks, and each workspace sets its own active value set in `vl_meridian`.
+- **Schedule:** Prod runs every day at 06:00 (UTC+3). Dev and Test are run by hand.
 - **Configuration per environment:** notebooks read `vl_meridian` instead of hard-coded paths and thresholds.
 - **Data-quality check:** silver stops the run when the share of orphan orders goes above `max_orphan_pct`
   (currently 0.44% against a limit of 2%).
