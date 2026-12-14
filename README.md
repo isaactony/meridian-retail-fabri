@@ -48,6 +48,18 @@ Dev → Test → Prod workspaces. The Prod pipeline runs every morning, and an A
 
 See [devops/README.md](devops/README.md) for details and test results.
 
+## Incremental loads and SCD Type 2 (Dev)
+
+After the first full load, `pl_meridian_incremental` loads only the new daily folders in `lh_bronze/Files/incoming/<date>/`.
+
+- **Watermarks:** each layer keeps its own `etl_watermark` and `etl_load_log` tables, and only handles batches newer than its watermark.
+- **Bronze** (`11_bronze_incremental`) appends the new files and tags each row with `_batch_date`.
+- **Silver** (`12_silver_merge`) applies the same cleaning rules and upserts with Delta `MERGE`, so late status changes update the existing orders.
+- **Gold** (`13_gold_scd2`) turns `dim_customer` and `dim_product` into SCD Type 2 tables with surrogate keys and `valid_from`, `valid_to` and `is_current`. Facts take the key of the version that was current on the order date.
+- **Model** (`14_model_surrogate_keys`, run once) moves the relationships to `customer_key` and `product_key`.
+
+To try it, run `python3 generate_increments.py`, run `devops/drop_incoming.py` and `devops/create_incremental.py` from a Fabric notebook, then run the pipeline. Customer C00042 moves from York to Bristol and then to Brighton across the three days.
+
 ## Rebuild it
 
 1. `python3 generate_data.py`, then upload `data/raw/` to `lh_bronze` under `Files/raw`.
