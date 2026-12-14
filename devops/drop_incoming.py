@@ -3,7 +3,7 @@
 import requests
 import sempy.fabric as fabric
 
-DAYS = ["2026-01-01"]
+DAYS = globals().get("DROP_DAYS") or ["2026-01-01"]   # set DROP_DAYS before running to pick other days
 REPO = "https://raw.githubusercontent.com/isaactony/meridian-retail-fabri/main/data/incoming"
 FILES = ["customers.csv", "products.csv", "orders.csv", "order_lines.csv"]
 
