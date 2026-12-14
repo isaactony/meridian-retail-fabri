@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1600" height="620" fill="#ffffff"/>
+  <text x="800" y="58" text-anchor="middle" font-size="34" font-weight="600" fill="#1f2937">One daily batch through the incremental pipeline</text>
+  <text x="800" y="96" text-anchor="middle" font-size="21" fill="#6b7280">Each layer keeps its own watermark and only touches batches newer than it</text>
+  <defs>
+    <marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#9ca3af"/></marker>
+  </defs>
+  <!-- boxes -->
+  <g>
+    <rect x="40" y="150" width="300" height="300" rx="18" fill="#f3f4f6" stroke="#d1d5db" stroke-width="2"/>
+    <text x="190" y="195" text-anchor="middle" font-size="25" font-weight="600" fill="#374151">Files/incoming</text>
+    <text x="190" y="240" text-anchor="middle" font-size="20" fill="#4b5563" font-family="Menlo, Consolas, monospace">2026-01-01/</text>
+    <text x="190" y="272" text-anchor="middle" font-size="20" fill="#4b5563" font-family="Menlo, Consolas, monospace">2026-01-02/</text>
+    <text x="190" y="304" text-anchor="middle" font-size="20" fill="#111827" font-weight="700" font-family="Menlo, Consolas, monospace">2026-01-03/  new</text>
+    <text x="190" y="360" text-anchor="middle" font-size="18" fill="#6b7280">customers.csv, products.csv,</text>
+    <text x="190" y="386" text-anchor="middle" font-size="18" fill="#6b7280">orders.csv, order_lines.csv</text>
+    <text x="190" y="425" text-anchor="middle" font-size="18" fill="#6b7280" font-style="italic">one folder per day</text>
+  </g>
+  <g>
+    <rect x="420" y="150" width="340" height="300" rx="18" fill="#fdf2e9" stroke="#e8a87c" stroke-width="2"/>
+    <text x="590" y="195" text-anchor="middle" font-size="25" font-weight="600" fill="#9a4a16">Bronze  ·  append</text>
+    <text x="590" y="245" text-anchor="middle" font-size="19" fill="#4b5563">folders newer than the</text>
+    <text x="590" y="272" text-anchor="middle" font-size="19" fill="#4b5563">bronze watermark</text>
+    <text x="590" y="320" text-anchor="middle" font-size="19" fill="#4b5563">rows land as-is, tagged</text>
+    <text x="590" y="347" text-anchor="middle" font-size="19" fill="#111827" font-family="Menlo, Consolas, monospace">_batch_date</text>
+    <text x="590" y="410" text-anchor="middle" font-size="18" fill="#9a4a16" font-family="Menlo, Consolas, monospace">11_bronze_incremental</text>
+  </g>
+  <g>
+    <rect x="840" y="150" width="340" height="300" rx="18" fill="#eef2f7" stroke="#94a3b8" stroke-width="2"/>
+    <text x="1010" y="195" text-anchor="middle" font-size="25" font-weight="600" fill="#334155">Silver  ·  MERGE</text>
+    <text x="1010" y="245" text-anchor="middle" font-size="19" fill="#4b5563">same cleaning rules as</text>
+    <text x="1010" y="272" text-anchor="middle" font-size="19" fill="#4b5563">the full load</text>
+    <text x="1010" y="320" text-anchor="middle" font-size="19" fill="#4b5563">new key: insert</text>
+    <text x="1010" y="347" text-anchor="middle" font-size="19" fill="#4b5563">known key: update</text>
+    <text x="1010" y="410" text-anchor="middle" font-size="18" fill="#334155" font-family="Menlo, Consolas, monospace">12_silver_merge</text>
+  </g>
+  <g>
+    <rect x="1260" y="150" width="300" height="300" rx="18" fill="#fdf8e4" stroke="#d4b14a" stroke-width="2"/>
+    <text x="1410" y="195" text-anchor="middle" font-size="25" font-weight="600" fill="#7a5d0b">Gold  ·  SCD 2</text>
+    <text x="1410" y="245" text-anchor="middle" font-size="19" fill="#4b5563">close the old version,</text>
+    <text x="1410" y="272" text-anchor="middle" font-size="19" fill="#4b5563">add a new one</text>
+    <text x="1410" y="320" text-anchor="middle" font-size="19" fill="#4b5563">facts get the key that was</text>
+    <text x="1410" y="347" text-anchor="middle" font-size="19" fill="#4b5563">current on the order date</text>
+    <text x="1410" y="410" text-anchor="middle" font-size="18" fill="#7a5d0b" font-family="Menlo, Consolas, monospace">13_gold_scd2</text>
+  </g>
+  <line x1="342" y1="300" x2="412" y2="300" stroke="#9ca3af" stroke-width="4" marker-end="url(#a)"/>
+  <line x1="762" y1="300" x2="832" y2="300" stroke="#9ca3af" stroke-width="4" marker-end="url(#a)"/>
+  <line x1="1182" y1="300" x2="1252" y2="300" stroke="#9ca3af" stroke-width="4" marker-end="url(#a)"/>
+  <!-- watermark strip -->
+  <g font-family="Menlo, Consolas, monospace" font-size="19">
+    <rect x="420" y="490" width="1140" height="86" rx="14" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="445" y="527" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#374151">etl_watermark</text>
+    <text x="445" y="557" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#6b7280">moves forward only after a batch finishes</text>
+    <text x="950" y="545" text-anchor="middle" fill="#9a4a16">bronze  2026-01-03</text>
+    <text x="1170" y="545" text-anchor="middle" fill="#334155">silver  2026-01-03</text>
+    <text x="1410" y="545" text-anchor="middle" fill="#7a5d0b">gold  2026-01-03</text>
+  </g>
+</svg>
