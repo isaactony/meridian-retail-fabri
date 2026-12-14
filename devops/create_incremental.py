@@ -19,7 +19,7 @@ def b64(obj):
     return base64.b64encode(json.dumps(obj).encode()).decode()
 
 for name, lakehouse in LAKEHOUSE.items():
-    nb = requests.get(f"{REPO}/notebooks/{name}.ipynb").json()
+    nb = requests.get(f"{REPO}/notebooks/{name}.ipynb?v={time.time()}")   # skip the CDN cache.json()
     lh = find(lakehouse, "Lakehouse")
     nb["metadata"]["dependencies"] = {"lakehouse": {
         "default_lakehouse": lh, "default_lakehouse_name": lakehouse,
