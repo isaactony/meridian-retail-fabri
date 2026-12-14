@@ -143,7 +143,12 @@ region_map = {"north": "North", "n.": "North", "south": "South", "sth": "South",
 region_expr = F.create_map([F.lit(x) for kv in region_map.items() for x in kv])
 
 def bronze_batch(table, d):
-    return spark.read.table(f"{BRONZE}.bronze_{table}").where(F.col("_batch_date") == F.lit(d))
+    # this batch's rows of a bronze table, or None when the source sent nothing that day
+    df = spark.read.table(f"{BRONZE}.bronze_{table}")
+    if "_batch_date" not in df.columns:         # this source has not sent an incremental file yet
+        return None
+    df = df.where(F.col("_batch_date") == F.lit(d))
+    return None if df.isEmpty() else df
 
 def upsert(df, table, keys, d):
     \"\"\"Insert new keys, update known keys.\"\"\"
@@ -156,67 +161,76 @@ def upsert(df, table, keys, d):
     log_last_write("silver", d, table)
 
 watermark = get_watermark("silver")
-batches = sorted({r[0] for t in ["customers", "products", "orders", "order_lines"]
-                  for r in spark.read.table(f"{BRONZE}.bronze_{t}")
-                                 .where(F.col("_batch_date") > F.lit(watermark))
-                                 .select("_batch_date").distinct().collect()})
+batches = set()
+for t in ["customers", "products", "orders", "order_lines"]:
+    df = spark.read.table(f"{BRONZE}.bronze_{t}")
+    if "_batch_date" in df.columns:
+        batches |= {r[0] for r in df.where(F.col("_batch_date") > F.lit(watermark)).select("_batch_date").distinct().collect()}
+batches = sorted(batches)
 print(f"[{ENV}] silver watermark: {watermark}   new batches: {[str(b) for b in batches] or 'none'}")"""),
     code("""for d in batches:
     # customers: new sign-ups are inserted, moves and segment changes overwrite the old values
-    customers = (bronze_batch("customers", d)
-        .withColumn("email", F.nullif(F.lower(F.trim("email")), F.lit("")))
-        .withColumn("phone", F.nullif(F.trim("phone"), F.lit("")))
-        .withColumn("region", F.coalesce(region_expr[F.lower(F.trim("region"))], F.lit("Unknown")))
-        .withColumn("signup_date", parse_date("signup_date"))
-        .withColumn("marketing_opt_in", F.lower(F.trim("marketing_opt_in")).isin("y", "yes"))
-        .withColumn("full_name", F.concat_ws(" ", "first_name", "last_name"))
-        .dropDuplicates(["customer_id"])
-        .select("customer_id", "first_name", "last_name", "full_name", "email", "phone",
-                "city", "region", "segment", "signup_date", "marketing_opt_in", "_batch_date"))
-    upsert(customers, "silver_customers", ["customer_id"], d)
+    src = bronze_batch("customers", d)
+    if src is not None:
+        customers = (src
+            .withColumn("email", F.nullif(F.lower(F.trim("email")), F.lit("")))
+            .withColumn("phone", F.nullif(F.trim("phone"), F.lit("")))
+            .withColumn("region", F.coalesce(region_expr[F.lower(F.trim("region"))], F.lit("Unknown")))
+            .withColumn("signup_date", parse_date("signup_date"))
+            .withColumn("marketing_opt_in", F.lower(F.trim("marketing_opt_in")).isin("y", "yes"))
+            .withColumn("full_name", F.concat_ws(" ", "first_name", "last_name"))
+            .dropDuplicates(["customer_id"])
+            .select("customer_id", "first_name", "last_name", "full_name", "email", "phone",
+                    "city", "region", "segment", "signup_date", "marketing_opt_in", "_batch_date"))
+        upsert(customers, "silver_customers", ["customer_id"], d)
 
     # products: price and category changes
-    sub_to_cat = (spark.read.table("silver_products").select("subcategory", "category").distinct()
-                       .withColumnRenamed("category", "category_fill"))
-    products = (bronze_batch("products", d).join(sub_to_cat, "subcategory", "left")
-        .withColumn("category", F.coalesce(F.nullif(F.trim("category"), F.lit("")), "category_fill"))
-        .withColumn("unit_cost", money("unit_cost"))
-        .withColumn("list_price", money("list_price"))
-        .withColumn("launch_date", parse_date("launch_date"))
-        .dropDuplicates(["product_id"])
-        .select("product_id", "product_name", "category", "subcategory", "brand",
-                "unit_cost", "list_price", "launch_date", "_batch_date"))
-    upsert(products, "silver_products", ["product_id"], d)
+    src = bronze_batch("products", d)
+    if src is not None:
+        sub_to_cat = (spark.read.table("silver_products").select("subcategory", "category").distinct()
+                           .withColumnRenamed("category", "category_fill"))
+        products = (src.join(sub_to_cat, "subcategory", "left")
+            .withColumn("category", F.coalesce(F.nullif(F.trim("category"), F.lit("")), "category_fill"))
+            .withColumn("unit_cost", money("unit_cost"))
+            .withColumn("list_price", money("list_price"))
+            .withColumn("launch_date", parse_date("launch_date"))
+            .dropDuplicates(["product_id"])
+            .select("product_id", "product_name", "category", "subcategory", "brand",
+                    "unit_cost", "list_price", "launch_date", "_batch_date"))
+        upsert(products, "silver_products", ["product_id"], d)
 
     # orders: new orders plus status changes to older ones (for example Completed -> Returned)
-    known = spark.read.table("silver_customers").select("customer_id").withColumn("_known", F.lit(True))
-    orders = (bronze_batch("orders", d)
-        .withColumn("order_date", parse_date("order_date"))
-        .withColumn("channel", F.initcap(F.trim("channel")))
-        .withColumn("shipping_fee", money("shipping_fee"))
-        .join(known, "customer_id", "left")
-        .withColumn("is_orphan", F.col("_known").isNull())
-        .dropDuplicates(["order_id"])
-        .select("order_id", "order_date", "customer_id", "store_id", "channel",
-                "payment_method", "order_status", "shipping_fee", "is_orphan", "_batch_date"))
+    src = bronze_batch("orders", d)
+    if src is not None:
+        known = spark.read.table("silver_customers").select("customer_id").withColumn("_known", F.lit(True))
+        orders = (src
+            .withColumn("order_date", parse_date("order_date"))
+            .withColumn("channel", F.initcap(F.trim("channel")))
+            .withColumn("shipping_fee", money("shipping_fee"))
+            .join(known, "customer_id", "left")
+            .withColumn("is_orphan", F.col("_known").isNull())
+            .dropDuplicates(["order_id"])
+            .select("order_id", "order_date", "customer_id", "store_id", "channel",
+                    "payment_method", "order_status", "shipping_fee", "is_orphan", "_batch_date"))
 
-    # same data-quality gate as the full load, checked on this batch before it reaches silver_orders
-    n = orders.count()
-    orphan_pct = 100 * orders.where("is_orphan").count() / n if n else 0
-    print(f"[{ENV}] {d} orphan orders: {orphan_pct:.2f}% (limit {MAX_ORPHAN_PCT}%)")
-    if orphan_pct > MAX_ORPHAN_PCT:
-        raise ValueError(f"[{ENV}] Data-quality gate failed on batch {d}: {orphan_pct:.2f}% orphan orders exceeds {MAX_ORPHAN_PCT}%")
-    upsert(orders, "silver_orders", ["order_id"], d)
+        # same data-quality gate as the full load, checked on this batch before it reaches silver_orders
+        orphan_pct = 100 * orders.where("is_orphan").count() / orders.count()
+        print(f"[{ENV}] {d} orphan orders: {orphan_pct:.2f}% (limit {MAX_ORPHAN_PCT}%)")
+        if orphan_pct > MAX_ORPHAN_PCT:
+            raise ValueError(f"[{ENV}] Data-quality gate failed on batch {d}: {orphan_pct:.2f}% orphan orders exceeds {MAX_ORPHAN_PCT}%")
+        upsert(orders, "silver_orders", ["order_id"], d)
 
-    lines = (bronze_batch("order_lines", d)
-        .withColumn("line_number", F.col("line_number").cast("int"))
-        .withColumn("quantity", F.col("quantity").cast("int"))
-        .withColumn("unit_price", money("unit_price"))
-        .withColumn("discount_pct", F.coalesce(F.col("discount_pct").cast("decimal(4,2)"), F.lit(0).cast("decimal(4,2)")))
-        .where(F.col("quantity") > 0)
-        .dropDuplicates(["order_id", "line_number"])
-        .select("order_id", "line_number", "product_id", "quantity", "unit_price", "discount_pct", "_batch_date"))
-    upsert(lines, "silver_order_lines", ["order_id", "line_number"], d)
+    src = bronze_batch("order_lines", d)
+    if src is not None:
+        lines = (src
+            .withColumn("line_number", F.col("line_number").cast("int"))
+            .withColumn("quantity", F.col("quantity").cast("int"))
+            .withColumn("unit_price", money("unit_price"))
+            .withColumn("discount_pct", F.coalesce(F.col("discount_pct").cast("decimal(4,2)"), F.lit(0).cast("decimal(4,2)")))
+            .where(F.col("quantity") > 0)
+            .dropDuplicates(["order_id", "line_number"])
+            .select("order_id", "line_number", "product_id", "quantity", "unit_price", "discount_pct", "_batch_date"))
+        upsert(lines, "silver_order_lines", ["order_id", "line_number"], d)
 
     set_watermark("silver", d)
 
@@ -366,18 +380,32 @@ def merge_facts(d):
         .execute())
     log_last_write("gold", d, "fact_sales")
 
+def silver_batch(table, d):
+    # rows of a silver table that changed in this batch, or None when nothing did
+    df = s(table)
+    if "_batch_date" not in df.columns:         # no incremental change has reached this table yet
+        return None
+    df = df.where(F.col("_batch_date") == F.lit(d)).drop("_batch_date")
+    return None if df.isEmpty() else df
+
 watermark = get_watermark("gold")
-batches = sorted({r[0] for t in ["customers", "products", "orders"]
-                  for r in s(t).where(F.col("_batch_date") > F.lit(watermark)).select("_batch_date").distinct().collect()})
+batches = set()
+for t in ["customers", "products", "orders"]:
+    if "_batch_date" in s(t).columns:
+        batches |= {r[0] for r in s(t).where(F.col("_batch_date") > F.lit(watermark)).select("_batch_date").distinct().collect()}
+batches = sorted(batches)
 print(f"gold watermark: {watermark}   new batches: {[str(b) for b in batches] or 'none'}")
 
 for d in batches:
-    customers = (s("customers").where(F.col("_batch_date") == F.lit(d))
-                 .select("customer_id", "full_name", "city", "region", "segment", "signup_date", "marketing_opt_in"))
-    scd2("dim_customer", customers, "customer_id", "customer_key", d)
-    products = price_band(s("products").where(F.col("_batch_date") == F.lit(d)).drop("_batch_date"))
-    scd2("dim_product", products, "product_id", "product_key", d)
-    merge_facts(d)
+    customers = silver_batch("customers", d)
+    if customers is not None:
+        customers = customers.select("customer_id", "full_name", "city", "region", "segment", "signup_date", "marketing_opt_in")
+        scd2("dim_customer", customers, "customer_id", "customer_key", d)
+    products = silver_batch("products", d)
+    if products is not None:
+        scd2("dim_product", price_band(products), "product_id", "product_key", d)
+    if silver_batch("orders", d) is not None:
+        merge_facts(d)
     set_watermark("gold", d)
 
 save_log()"""),
