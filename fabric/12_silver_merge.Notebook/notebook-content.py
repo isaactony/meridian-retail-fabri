@@ -179,6 +179,15 @@ for d in batches:
             .where(F.col("quantity") > 0)
             .dropDuplicates(["order_id", "line_number"])
             .select("order_id", "line_number", "product_id", "quantity", "unit_price", "discount_pct", "_batch_date"))
+        # lines that point at a product silver has never seen go to quarantine instead of silver
+        known = spark.read.table("silver_products").select("product_id")
+        unknown = lines.join(known, "product_id", "left_anti")
+        n_unknown = unknown.count()
+        if n_unknown:
+            unknown.withColumn("_rejected_reason", F.lit("unknown product_id")) \
+                .write.format("delta").mode("append").saveAsTable("silver_order_lines_rejected")
+            print(f"{d}: {n_unknown} order lines quarantined (unknown product_id)")
+        lines = lines.join(known, "product_id", "left_semi")
         upsert(lines, "silver_order_lines", ["order_id", "line_number"], d)
 
     set_watermark("silver", d)
