@@ -18,7 +18,9 @@ Dev → Test → Prod workspaces. The Prod pipeline runs every morning, and an A
 | `build_notebooks.py`, `build_model_notebook.py` | Generate the Fabric notebooks in `notebooks/` from code |
 | `notebooks/` | `01_bronze_ingest`, `02_silver_clean`, `03_gold_star_schema`, `04_semantic_model` (Jupyter format) |
 | `fabric/` | Fabric item definitions exported from the workspace (notebooks, pipeline, variable library, semantic model, report, Activator) in the same layout as Fabric Git integration |
-| `devops/` | Pipeline creation script, pipeline JSON, export script and DevOps notes |
+| `devops/` | Pipeline creation script, pipeline JSON, export script and DevOps notes. `devops/cd/` holds the CD code and `devops/ci/` the CI checks |
+| `tests/` | PySpark and Delta unit tests run by CI |
+| `.github/workflows/` | The CI workflow |
 | `images/` | Report and DevOps screenshots |
 
 ## Fabric items
@@ -59,6 +61,23 @@ After the first full load, `pl_meridian_incremental` loads only the new daily fo
 - **Model** (`14_model_surrogate_keys`, run once) moves the relationships to `customer_key` and `product_key`.
 
 To try it, run `python3 generate_increments.py`, run `devops/drop_incoming.py` and `devops/create_incremental.py` from a Fabric notebook, then run the pipeline. Customer C00042 moves from York to Bristol and then to Brighton across the three days.
+
+## CI/CD with GitHub
+
+Fabric's own Git integration is blocked in this tenant, so CI/CD is built from GitHub Actions and the Fabric REST API.
+
+![CI/CD flow](images/30_cicd_flow.png)
+
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request. `main` is protected, so a pull request merges only when both checks pass.
+  - *Validate Fabric items* checks item folders, JSON, notebook syntax, lakehouse bindings and secrets.
+  - *Unit tests* run PySpark 3.5 and Delta 3.2, the versions of Fabric Runtime 1.3. They test the real `scd2()` function, loaded straight from the gold notebook, and the CD decision logic.
+- **CD** is pull based. `pl_cd_deploy` runs the `nb_cd_deploy` notebook inside Fabric, which downloads the latest commit of `main`, updates the changed Dev items through the REST API and promotes them Dev to Test with `dp_meridian`. It runs as the notebook identity, so no secret is stored anywhere.
+  - An item edited in the Fabric UI since the last deploy is never overwritten. The run stops and reports drift.
+  - Every decision is written to `lh_bronze.cd_deploy_log`.
+  - Production is a manual run with `promote_to = "Production"`, allowed only for a commit already in Test.
+- **Fabric to Git:** `nb_git_export` exports the workspace items as a zip to unzip over `fabric/`.
+
+![A pull request blocked by a failing test](images/34_pr_blocked_by_failing_test.png)
 
 ## Rebuild it
 
