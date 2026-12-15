@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="600" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">CI/CD for a Fabric workspace without built-in Git integration</text>
+  <text x="600" y="64" text-anchor="middle" font-size="15" fill="#475569">GitHub checks every change. Fabric pulls what was merged. No secrets are stored anywhere.</text>
+
+  <!-- GitHub lane -->
+  <rect x="30" y="90" width="1140" height="170" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="50" y="116" font-size="15" font-weight="700" fill="#334155">GitHub · isaactony/meridian-retail-fabri</text>
+
+  <rect x="60" y="135" width="210" height="100" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="165" y="165" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Feature branch</text>
+  <text x="165" y="190" text-anchor="middle" font-size="13" fill="#475569">edit fabric/&lt;item&gt;/</text>
+  <text x="165" y="210" text-anchor="middle" font-size="13" fill="#475569">notebook-content.py</text>
+
+  <rect x="330" y="135" width="300" height="100" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="480" y="162" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">Pull request · CI</text>
+  <text x="480" y="186" text-anchor="middle" font-size="13" fill="#1e40af">1. validate items, syntax, bindings, secrets</text>
+  <text x="480" y="206" text-anchor="middle" font-size="13" fill="#1e40af">2. PySpark + Delta unit tests on the</text>
+  <text x="480" y="224" text-anchor="middle" font-size="13" fill="#1e40af">exact notebook code that will deploy</text>
+
+  <rect x="690" y="135" width="200" height="100" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="790" y="165" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">main</text>
+  <text x="790" y="190" text-anchor="middle" font-size="13" fill="#475569">merge only when</text>
+  <text x="790" y="210" text-anchor="middle" font-size="13" fill="#475569">both checks pass</text>
+
+  <rect x="950" y="135" width="190" height="100" rx="10" fill="#fef2f2" stroke="#ef4444"/>
+  <text x="1045" y="165" text-anchor="middle" font-size="16" font-weight="700" fill="#7f1d1d">Checks fail</text>
+  <text x="1045" y="190" text-anchor="middle" font-size="13" fill="#991b1b">merge blocked,</text>
+  <text x="1045" y="210" text-anchor="middle" font-size="13" fill="#991b1b">nothing reaches Fabric</text>
+
+  <line x1="270" y1="185" x2="326" y2="185" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="630" y1="185" x2="686" y2="185" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M480,135 C480,112 1045,112 1045,131" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+
+  <!-- pull arrow -->
+  <path d="M790,235 L790,318" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#a)"/>
+  <rect x="800" y="262" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="950" y="281" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">pl_cd_deploy runs hourly and pulls</text>
+  <text x="950" y="298" text-anchor="middle" font-size="13" fill="#166534">the latest commit (GitHub API, no token)</text>
+
+  <!-- Fabric lane -->
+  <rect x="30" y="322" width="1140" height="220" rx="14" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="50" y="348" font-size="15" font-weight="700" fill="#115e59">Microsoft Fabric</text>
+
+  <rect x="60" y="368" width="330" height="150" rx="10" fill="#ffffff" stroke="#14b8a6"/>
+  <text x="225" y="395" text-anchor="middle" font-size="16" font-weight="700" fill="#134e4a">nb_cd_deploy</text>
+  <text x="225" y="420" text-anchor="middle" font-size="13" fill="#115e59">for each notebook, pipeline, variable library</text>
+  <text x="225" y="442" text-anchor="middle" font-size="13" fill="#115e59">create · update · unchanged · drift</text>
+  <text x="225" y="464" text-anchor="middle" font-size="13" fill="#b45309">drift = edited in the UI since last deploy,</text>
+  <text x="225" y="482" text-anchor="middle" font-size="13" fill="#b45309">never overwritten</text>
+  <text x="225" y="505" text-anchor="middle" font-size="13" fill="#115e59">every decision logged in cd_deploy_log</text>
+
+  <rect x="470" y="400" width="180" height="90" rx="10" fill="#ecfeff" stroke="#06b6d4"/>
+  <text x="560" y="435" text-anchor="middle" font-size="17" font-weight="700" fill="#164e63">Dev</text>
+  <text x="560" y="460" text-anchor="middle" font-size="13" fill="#155e75">updated from Git</text>
+
+  <rect x="720" y="400" width="180" height="90" rx="10" fill="#ecfeff" stroke="#06b6d4"/>
+  <text x="810" y="435" text-anchor="middle" font-size="17" font-weight="700" fill="#164e63">Test</text>
+  <text x="810" y="460" text-anchor="middle" font-size="13" fill="#155e75">automatic</text>
+
+  <rect x="970" y="400" width="180" height="90" rx="10" fill="#fff7ed" stroke="#f97316"/>
+  <text x="1060" y="435" text-anchor="middle" font-size="17" font-weight="700" fill="#7c2d12">Production</text>
+  <text x="1060" y="460" text-anchor="middle" font-size="13" fill="#9a3412">manual, Test first</text>
+
+  <line x1="390" y1="445" x2="466" y2="445" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="650" y1="445" x2="716" y2="445" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="900" y1="445" x2="966" y2="445" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="810" y="520" text-anchor="middle" font-size="13" fill="#334155">promotion through the dp_meridian deployment pipeline (auto-binds lakehouses per stage)</text>
+</svg>
