@@ -90,9 +90,10 @@ def _last_commit(spark):
     """The commit of the last finished Dev deploy (drift runs do not count)."""
     if not spark.catalog.tableExists(LOG_TABLE):
         return None
-    row = spark.sql(f"""SELECT commit_sha FROM {LOG_TABLE} WHERE item_type <> 'Stage'
-                        GROUP BY commit_sha HAVING SUM(CASE WHEN action = 'drift' THEN 1 ELSE 0 END) = 0
-                        ORDER BY MAX(logged_at) DESC LIMIT 1""").first()
+    row = spark.sql(f"""SELECT commit_sha, MAX(logged_at) AS last_at,
+                               SUM(CASE WHEN action = 'drift' THEN 1 ELSE 0 END) AS drifts
+                        FROM {LOG_TABLE} WHERE item_type <> 'Stage' GROUP BY commit_sha""") \
+        .where("drifts = 0").orderBy("last_at", ascending=False).first()
     return row.commit_sha if row else None
 
 
