@@ -1,0 +1,63 @@
+{
+  "properties": {
+    "description": "Daily incremental refresh: new folders only, MERGE into silver, SCD Type 2 in gold",
+    "activities": [
+      {
+        "name": "Bronze incremental",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120
+        },
+        "typeProperties": {
+          "notebookId": "a2fc8f7a-1433-419b-a388-39f6a1ec6cdd",
+          "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+        }
+      },
+      {
+        "name": "Silver merge",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze incremental",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120
+        },
+        "typeProperties": {
+          "notebookId": "3a8211ea-c435-4395-a2a1-e1bd4b8a045f",
+          "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+        }
+      },
+      {
+        "name": "Gold SCD2",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver merge",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120
+        },
+        "typeProperties": {
+          "notebookId": "04f2b940-a667-417e-bd56-5828b1a9fbc6",
+          "workspaceId": "770fb0e0-c8b3-485a-b29a-0811485772df"
+        }
+      }
+    ]
+  }
+}

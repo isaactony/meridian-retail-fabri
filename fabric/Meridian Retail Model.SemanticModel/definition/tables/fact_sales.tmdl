@@ -181,6 +181,18 @@ table fact_sales
 		summarizeBy: none
 		sourceColumn: is_returned
 
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 0f78b0cf-d568-4fca-bf8e-962b099e06ed
+		sourceColumn: customer_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: d91520dc-f246-4c45-a10e-ac3e86d17a10
+		sourceColumn: product_key
+
 	partition fact_sales = entity
 		mode: directLake
 		source

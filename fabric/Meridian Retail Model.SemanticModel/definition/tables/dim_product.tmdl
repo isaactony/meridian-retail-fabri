@@ -56,6 +56,27 @@ table dim_product
 		summarizeBy: none
 		sourceColumn: price_band
 
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 856db853-3d86-4eea-9094-d255d08dd249
+		sourceColumn: product_key
+
+	column valid_from
+		dataType: dateTime
+		lineageTag: d58ce8db-fc78-4923-a3a9-efac59b2d4d8
+		sourceColumn: valid_from
+
+	column valid_to
+		dataType: dateTime
+		lineageTag: ac0cdf39-0825-4f03-82d3-8aedc6e18730
+		sourceColumn: valid_to
+
+	column is_current
+		dataType: boolean
+		lineageTag: 3f534b7c-9406-46bb-be30-6e784d81594e
+		sourceColumn: is_current
+
 	partition dim_product = entity
 		mode: directLake
 		source

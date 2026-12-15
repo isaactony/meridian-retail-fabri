@@ -2,14 +2,6 @@ relationship Relationship
 	fromColumn: fact_sales.date_key
 	toColumn: dim_date.date_key
 
-relationship 'Relationship 1'
-	fromColumn: fact_sales.customer_id
-	toColumn: dim_customer.customer_id
-
-relationship 'Relationship 2'
-	fromColumn: fact_sales.product_id
-	toColumn: dim_product.product_id
-
 relationship 'Relationship 3'
 	fromColumn: fact_sales.store_id
 	toColumn: dim_store.store_id
@@ -17,14 +9,6 @@ relationship 'Relationship 3'
 relationship 'Relationship 4'
 	fromColumn: fact_returns.date_key
 	toColumn: dim_date.date_key
-
-relationship 'Relationship 5'
-	fromColumn: fact_returns.customer_id
-	toColumn: dim_customer.customer_id
-
-relationship 'Relationship 6'
-	fromColumn: fact_returns.product_id
-	toColumn: dim_product.product_id
 
 relationship 'Relationship 7'
 	fromColumn: fact_returns.store_id
@@ -37,4 +21,20 @@ relationship 'Relationship 8'
 relationship 'Relationship 9'
 	fromColumn: fact_sales_target.store_id
 	toColumn: dim_store.store_id
+
+relationship 'Relationship 1'
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 'Relationship 2'
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship 'Relationship 5'
+	fromColumn: fact_returns.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 'Relationship 6'
+	fromColumn: fact_returns.product_key
+	toColumn: dim_product.product_key
 
