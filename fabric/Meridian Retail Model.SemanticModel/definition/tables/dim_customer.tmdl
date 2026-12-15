@@ -44,6 +44,27 @@ table dim_customer
 		summarizeBy: none
 		sourceColumn: marketing_opt_in
 
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 1874001c-35b5-4975-bda0-5c13611762c2
+		sourceColumn: customer_key
+
+	column valid_from
+		dataType: dateTime
+		lineageTag: d8b1b348-b1da-4ad0-bc2e-b4473a33cb99
+		sourceColumn: valid_from
+
+	column valid_to
+		dataType: dateTime
+		lineageTag: 2aea79b3-23a8-45c1-a5e0-ad453bd92f67
+		sourceColumn: valid_to
+
+	column is_current
+		dataType: boolean
+		lineageTag: f4fb7412-8da7-40c2-b78c-30079cd74e5d
+		sourceColumn: is_current
+
 	partition dim_customer = entity
 		mode: directLake
 		source

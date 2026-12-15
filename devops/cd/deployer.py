@@ -86,6 +86,16 @@ def _last_deploys(spark):
     return {(r.item_name, r.item_type): {"git_hash": r.git_hash, "ws_hash": r.ws_hash} for r in rows}
 
 
+def _last_commit(spark):
+    """The commit of the last finished Dev deploy (drift runs do not count)."""
+    if not spark.catalog.tableExists(LOG_TABLE):
+        return None
+    row = spark.sql(f"""SELECT commit_sha FROM {LOG_TABLE} WHERE item_type <> 'Stage'
+                        GROUP BY commit_sha HAVING SUM(CASE WHEN action = 'drift' THEN 1 ELSE 0 END) = 0
+                        ORDER BY MAX(logged_at) DESC LIMIT 1""").first()
+    return row.commit_sha if row else None
+
+
 def _promoted_commits(spark, stage):
     if not spark.catalog.tableExists(LOG_TABLE):
         return set()
@@ -113,6 +123,10 @@ def run(src_root, commit_sha, client, spark, workspace_id, branch="main",
 
     if promote_to == "Production":
         return _promote(api, spark, commit_sha, "Production", log, rows, dry_run)
+
+    if not force and commit_sha == _last_commit(spark):
+        print(f"Commit {commit_sha[:7]} is already deployed. Nothing to do.")
+        return []
 
     existing = {(i["displayName"], i["type"]): i for i in api.list_items(workspace_id)}
     last = _last_deploys(spark)
