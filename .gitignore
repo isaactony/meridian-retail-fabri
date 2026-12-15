@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 .ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+.pytest_cache/
