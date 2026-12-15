@@ -57,3 +57,28 @@ def test_edit_in_fabric_ui_is_never_overwritten():
 
 def test_force_overwrites_a_ui_edit():
     assert decide("g2", "w2", LAST, force=True) == "update"
+
+
+class _NoScopeApi:
+    """Stands in for FabricApi when the notebook token cannot call the deploy API."""
+    def find_deployment_pipeline(self, name):
+        return {"id": "dp"}
+
+    def stages(self, pipeline_id):
+        return [{"id": "dev"}, {"id": "test"}, {"id": "prod"}]
+
+    def stage_items(self, pipeline_id, stage_id):
+        return [{"itemDisplayName": "12_silver_merge", "itemType": "Notebook", "itemId": "x"}]
+
+    def deploy_stage(self, *args, **kwargs):
+        raise RuntimeError('403 {"errorCode":"InsufficientScopes"}')
+
+
+def test_promotion_without_scope_is_recorded_as_pending(monkeypatch):
+    import deployer
+    monkeypatch.setattr(deployer, "_log", lambda spark, rows: None)
+    logged = []
+    deployer._promote(_NoScopeApi(), None, "abc1234", "Test",
+                      lambda *a, **k: logged.append((a, k)), [], False,
+                      only=[{"name": "12_silver_merge", "itemType": "Notebook"}])
+    assert logged[0][0][:3] == ("Test", "Stage", "promote_pending")

@@ -188,9 +188,17 @@ def _promote(api, spark, commit_sha, target, log, rows, dry_run, only=None):
     if dry_run:
         print(f"[dry run] would promote to {target}: {names}")
         return items
-    api.deploy_stage(pipeline["id"], src["id"], dst["id"], items,
-                     note=f"CD from Git commit {commit_sha[:7]}: {names}")
-    log(target, "Stage", "promote", detail=names)
+    try:
+        api.deploy_stage(pipeline["id"], src["id"], dst["id"], items,
+                         note=f"CD from Git commit {commit_sha[:7]}: {names}")
+        log(target, "Stage", "promote", detail=names)
+    except Exception as e:
+        # The notebook's own token is not allowed to call the deployment pipelines deploy API
+        # (403 InsufficientScopes). Record it and leave the click in dp_meridian to a person.
+        if "InsufficientScopes" not in str(e):
+            raise
+        log(target, "Stage", "promote_pending", detail=f"deploy in dp_meridian: {names}")
+        print(f"Promotion to {target} needs a person: open dp_meridian and deploy {names}.")
     _log(spark, rows)
     rows.clear()
     return items
