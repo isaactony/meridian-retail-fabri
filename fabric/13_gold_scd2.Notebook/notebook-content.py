@@ -148,7 +148,7 @@ def scd2(dim, src, id_col, key_col, d):
     current = spark.read.table(dim).where("is_current")
     changed = None
     for c in tracked:
-        diff = ~F.col(f"s.{c}").eqNullSafe(F.col(f"c.{c}"))
+        diff = F.col(f"s.{c}") != F.col(f"c.{c}")
         changed = diff if changed is None else (changed | diff)
     rows = (src.alias("s")
         .join(current.alias("c"), F.col(f"s.{id_col}") == F.col(f"c.{id_col}"), "left")
