@@ -83,6 +83,18 @@ table fact_returns
 		summarizeBy: count
 		sourceColumn: date_key
 
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: a1dc44d1-d841-415e-84d3-ff421aabd239
+		sourceColumn: customer_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 18f2303f-8566-4127-9980-8eb1cf9ff1fc
+		sourceColumn: product_key
+
 	partition fact_returns = entity
 		mode: directLake
 		source
