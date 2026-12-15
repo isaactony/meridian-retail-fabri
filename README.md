@@ -71,7 +71,7 @@ Fabric's own Git integration is blocked in this tenant, so CI/CD is built from G
 - **CI** (`.github/workflows/ci.yml`) runs on every pull request. `main` is protected, so a pull request merges only when both checks pass.
   - *Validate Fabric items* checks item folders, JSON, notebook syntax, lakehouse bindings and secrets.
   - *Unit tests* run PySpark 3.5 and Delta 3.2, the versions of Fabric Runtime 1.3. They test the real `scd2()` function, loaded straight from the gold notebook, and the CD decision logic.
-- **CD** is pull based. `pl_cd_deploy` runs the `nb_cd_deploy` notebook inside Fabric, which downloads the latest commit of `main`, updates the changed Dev items through the REST API and promotes them Dev to Test with `dp_meridian`. It runs as the notebook identity, so no secret is stored anywhere.
+- **CD** is pull based. `pl_cd_deploy` runs the `nb_cd_deploy` notebook inside Fabric, which downloads the latest commit of `main`, updates the changed Dev items through the REST API and runs as the notebook identity, so no secret is stored anywhere. Fabric refuses the deployment pipeline API to a notebook token (403 InsufficientScopes), so the run logs `promote_pending` and Test is one click in `dp_meridian`.
   - An item edited in the Fabric UI since the last deploy is never overwritten. The run stops and reports drift.
   - Every decision is written to `lh_bronze.cd_deploy_log`.
   - Production is a manual run with `promote_to = "Production"`, allowed only for a commit already in Test.
