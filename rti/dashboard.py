@@ -48,7 +48,7 @@ dashboard = {
     "title": "rtd_fleet",
     "autoRefresh": {"enabled": True, "defaultInterval": "30s", "minInterval": "30s"},
     "baseQueries": [], "parameters": [], "tiles": tiles, "queries": queries,
-    "dataSources": [{"id": ds_id, "name": "eh_fleet", "clusterUri": query_uri, "database": db_id,
+    "dataSources": [{"id": ds_id, "name": "eh_fleet", "clusterUri": query_uri, "database": db_id, "workspace": ws,
                      "kind": "kusto-trident", "scopeId": "kusto-trident"}],
     "pages": [{"id": page_id, "name": "Fleet"}],
 }
