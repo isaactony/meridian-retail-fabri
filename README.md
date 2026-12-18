@@ -75,6 +75,8 @@ Meridian's delivery trucks stream GPS and sensor readings into Fabric Real-Time 
 - **Dashboard.** `rtd_fleet` refreshes every 30 seconds. It shows a live map, cards, speed and temperature charts, and a table of stopped trucks.
 - **Alert.** An Activator rule on the Stopped trucks tile (`act_fleet_alerts`) sends a Teams message for each truck stopped for 30 minutes or more.
 
+![The Activator rule firing for T07](images/57_activator_fired.png)
+
 ![The Stopped trucks table and engine temperatures](images/55_rtd_fleet_bottom.png)
 
 To build it, run `rti/setup_rti.py` and then `rti/dashboard.py` from any notebook in the workspace. Edit `fleet.kql` or `simulator.py`, then rebuild the setup file with `python3 rti/build_setup.py`. The alert rule is created from the dashboard with **Add alert**.
