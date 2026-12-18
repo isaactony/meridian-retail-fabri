@@ -6,7 +6,8 @@
 #   T07 pulls into a lay-by 45 minutes ago and never moves again (the "stopped" alert)
 #   T03's engine temperature creeps past 105 C (the "hot engine" tile)
 # The Eventstream connection is looked up at run time through the Fabric API, so no key
-# is ever written into code or settings.
+# is ever written into code or settings. Events go over the Event Hubs HTTPS API, so the
+# notebook needs no extra packages (scheduled runs cannot pip install).
 
 # parameters
 RUN_MINUTES = 20
@@ -14,11 +15,11 @@ LIVE_INTERVAL_SECONDS = 5
 BACKFILL_MINUTES = 60
 EVENTSTREAM_NAME = "es_fleet"
 
-import json, math, random, time
+import base64, hashlib, hmac, json, random, time, urllib.parse
 from datetime import datetime, timedelta, timezone
 
+import requests
 import sempy.fabric as fabric
-from azure.eventhub import EventData, EventHubProducerClient
 
 DEPOT = ("Leeds DC", 53.7997, -1.5492)
 STOPS = {
@@ -64,7 +65,8 @@ def reading(truck, t, start):
     }
 
 
-def connection_string():
+def endpoint():
+    """Find the custom endpoint of the Eventstream and return its HTTPS send URL and key."""
     ws = fabric.get_workspace_id()
     client = fabric.FabricRestClient()
     items = fabric.list_items(workspace=ws)
@@ -72,38 +74,43 @@ def connection_string():
     topo = client.get(f"/v1/workspaces/{ws}/eventstreams/{es_id}/topology").json()
     src = next(s for s in topo["sources"] if s["type"] == "CustomEndpoint")
     conn = client.get(f"/v1/workspaces/{ws}/eventstreams/{es_id}/sources/{src['id']}/connection").json()
-    return conn["accessKeys"]["primaryConnectionString"], conn["eventHubName"]
+    parts = dict(p.split("=", 1) for p in conn["accessKeys"]["primaryConnectionString"].split(";") if "=" in p)
+    url = f"https://{conn['fullyQualifiedNamespace']}/{conn['eventHubName']}"
+    return url, parts["SharedAccessKeyName"], parts["SharedAccessKey"]
 
 
-def send(producer, events):
-    batch = producer.create_batch()
-    for e in events:
-        try:
-            batch.add(EventData(json.dumps(e)))
-        except ValueError:
-            producer.send_batch(batch)
-            batch = producer.create_batch()
-            batch.add(EventData(json.dumps(e)))
-    producer.send_batch(batch)
+def sas_token(url, key_name, key, ttl=3600):
+    expiry = str(int(time.time()) + ttl)
+    resource = urllib.parse.quote_plus(url)
+    sig = base64.b64encode(hmac.new(key.encode(), f"{resource}\n{expiry}".encode(), hashlib.sha256).digest())
+    return (f"SharedAccessSignature sr={resource}&sig={urllib.parse.quote_plus(sig)}"
+            f"&se={expiry}&skn={key_name}")
 
 
-conn_str, hub = connection_string()
-producer = EventHubProducerClient.from_connection_string(conn_str, eventhub_name=hub)
+def send(events):
+    for i in range(0, len(events), 400):
+        body = json.dumps([{"Body": json.dumps(e)} for e in events[i:i + 400]])
+        r = requests.post(f"{URL}/messages?timeout=60", data=body, timeout=60,
+                          headers={"Authorization": sas_token(URL, KEY_NAME, KEY),
+                                   "Content-Type": "application/vnd.microsoft.servicebus.json"})
+        r.raise_for_status()
+
+
+URL, KEY_NAME, KEY = endpoint()
 now = datetime.now(timezone.utc)
 start = now - timedelta(minutes=BACKFILL_MINUTES)
 
-with producer:
-    history, t = [], start
-    while t < now:
-        history += [reading(tr, t, start) for tr in TRUCKS]
-        t += timedelta(seconds=30)
-    send(producer, history)
-    print(f"Replayed {len(history)} events covering the last {BACKFILL_MINUTES} minutes")
+history, t = [], start
+while t < now:
+    history += [reading(tr, t, start) for tr in TRUCKS]
+    t += timedelta(seconds=30)
+send(history)
+print(f"Replayed {len(history)} events covering the last {BACKFILL_MINUTES} minutes")
 
-    sent, end = 0, time.time() + RUN_MINUTES * 60
-    while time.time() < end:
-        t = datetime.now(timezone.utc)
-        send(producer, [reading(tr, t, start) for tr in TRUCKS])
-        sent += len(TRUCKS)
-        time.sleep(LIVE_INTERVAL_SECONDS)
-    print(f"Streamed {sent} live events over {RUN_MINUTES} minutes")
+sent, end = 0, time.time() + RUN_MINUTES * 60
+while time.time() < end:
+    t = datetime.now(timezone.utc)
+    send([reading(tr, t, start) for tr in TRUCKS])
+    sent += len(TRUCKS)
+    time.sleep(LIVE_INTERVAL_SECONDS)
+print(f"Streamed {sent} live events over {RUN_MINUTES} minutes")

@@ -14,7 +14,7 @@
     status: string)
 
 //--
-.alter table TruckEvents policy retention softdelete = 30d
+.alter-merge table TruckEvents policy retention softdelete = 30d
 
 //--
 .create-or-alter function with (docstring = "Latest reading per truck", folder = "fleet")

@@ -90,10 +90,10 @@ else:
                            "definition": es_def}), "es_fleet")
     es_id = find("es_fleet", "Eventstream")
 
-# 4. Simulator notebook (first cell installs the Event Hubs client, second holds parameters)
+# 4. Simulator notebook (first cell holds the parameters)
 head, rest = SIMULATOR.split("# parameters\n", 1)
 params, body = rest.split("\n\n", 1)
-cells = [("%pip install azure-eventhub -q", None), (head + "# parameters\n" + params, ["parameters"]), (body, None)]
+cells = [(head + "# parameters\n" + params, ["parameters"]), (body, None)]
 nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": {"language_info": {"name": "python"},
                                                        "kernel_info": {"name": "synapse_pyspark"}},
       "cells": [{"cell_type": "code", "source": src.strip("\n").splitlines(keepends=True), "outputs": [],
