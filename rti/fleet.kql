@@ -1,5 +1,5 @@
 // Meridian Retail fleet tracking. Tables and functions in the eh_fleet KQL database.
-// setup_rti.py runs every command in this file; each command is separated by a blank line + "//--".
+// setup_rti.py runs every command in this file. A line holding only the separator marker splits commands.
 
 .create-merge table TruckEvents (
     event_time: datetime,

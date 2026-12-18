@@ -54,7 +54,9 @@ print("query uri", query_uri)
 # 2. Table and functions
 token = credentials.getToken("kusto")
 for command in [c.strip() for c in KQL.split("//--") if c.strip()]:
-    body = "\n".join(l for l in command.splitlines() if not l.strip().startswith("//"))
+    body = "\n".join(l for l in command.splitlines() if not l.strip().startswith("//")).strip()
+    if not body:
+        continue
     r = requests.post(f"{query_uri}/v1/rest/mgmt", headers={"Authorization": f"Bearer {token}"},
                       json={"db": "eh_fleet", "csl": body})
     print(body.splitlines()[0][:70], r.status_code, "" if r.ok else r.text[:400])
