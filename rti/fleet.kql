@@ -1,0 +1,51 @@
+// Meridian Retail fleet tracking. Tables and functions in the eh_fleet KQL database.
+// setup_rti.py runs every command in this file. A line holding only the separator marker splits commands.
+
+.create-merge table TruckEvents (
+    event_time: datetime,
+    truck_id: string,
+    driver: string,
+    route: string,
+    lat: real,
+    lon: real,
+    speed_kmh: real,
+    engine_temp_c: real,
+    fuel_pct: real,
+    status: string)
+
+//--
+.alter-merge table TruckEvents policy retention softdelete = 30d
+
+//--
+.create-or-alter function with (docstring = "Latest reading per truck", folder = "fleet")
+LatestPositions() {
+    TruckEvents
+    | summarize arg_max(event_time, *) by truck_id
+}
+
+//--
+.create-or-alter function with (docstring = "Trucks stopped for at least the threshold, by event time", folder = "fleet")
+StoppedTrucks(threshold: timespan = 30m) {
+    let lookback = 6h;
+    let recent = TruckEvents | where event_time > ago(lookback);
+    let last_moving = recent | where speed_kmh > 2 | summarize last_moving = max(event_time) by truck_id;
+    let first_seen = recent | summarize first_seen = min(event_time) by truck_id;
+    recent
+    | summarize arg_max(event_time, *) by truck_id
+    | where speed_kmh <= 2
+    | join kind=leftouter last_moving on truck_id
+    | join kind=inner first_seen on truck_id
+    | extend stopped_since = coalesce(last_moving, first_seen)
+    | extend stopped_min = datetime_diff('minute', event_time, stopped_since)
+    | where stopped_min >= threshold / 1m
+    | project truck_id, driver, route, lat, lon, stopped_since, stopped_min, last_seen = event_time
+}
+
+//--
+.create-or-alter function with (docstring = "Engines running hot in the last 15 minutes", folder = "fleet")
+HotEngines(limit_c: real = 105.0) {
+    TruckEvents
+    | where event_time > ago(15m)
+    | summarize max_temp = max(engine_temp_c), last_seen = max(event_time) by truck_id, driver
+    | where max_temp >= limit_c
+}
